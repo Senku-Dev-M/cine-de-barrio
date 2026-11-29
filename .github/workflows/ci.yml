@@ -1,0 +1,50 @@
+name: Verificación
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: cine_de_barrio_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: cine-local-admin
+        ports:
+          - 55437:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cine_de_barrio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    # Credenciales sintéticas válidas únicamente en el Postgres desechable del job.
+    env:
+      DATABASE_ADMIN_URL: postgresql://postgres:cine-local-admin@127.0.0.1:55437/cine_de_barrio_test
+      DATABASE_URL: postgresql://cine_app:cine-local-test@127.0.0.1:55437/cine_de_barrio_test
+      DATABASE_APP_PASSWORD: cine-local-test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test
+      - run: npm run db:setup
+      - run: npm run test:integration
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
