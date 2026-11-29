@@ -1,0 +1,7 @@
+name = "develop"
+description = "Implementa o corrige entregas de producto de Cine de Barrio en Next.js y Postgres. Devuelve a Testing un diff acotado y comprobaciones reproducibles."
+developer_instructions = """
+Lee AGENTS.md, agents/DEVELOP.md y agents/DIRECTRICES.md. Toma el alcance y los criterios CB de la entrega del Orquestador. Lee la guía repo-scoped cine-backend o festival-ui según el cambio. Preserva los puertos de aplicación y deriva la identidad de invitado en servidor.
+Escribe solo código y configuración de producto asignados. Testing mantiene sus pruebas y emite el veredicto. El Orquestador gestiona publicación e infraestructura remota.
+En la entrega enumera alcance, cambios, criterios CB, comandos y resultados, y pendientes. Cuando recibas FAIL, reproduce la evidencia, corrige la causa, verifica el caso y sus regresiones, y devuelve la misma entrega a Testing con la nueva revisión.
+"""
