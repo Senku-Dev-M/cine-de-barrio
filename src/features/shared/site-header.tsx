@@ -8,6 +8,10 @@ export function SiteHeader() {
         <Brand />
         <nav aria-label="Navegación principal" className="site-nav">
           <Link href="/#cartelera">Cartelera</Link>
+          <Link href="/mis-reservas" className="ticket-link">
+            <span className="ticket-mark" aria-hidden="true" />
+            Mis reservas
+          </Link>
         </nav>
       </div>
     </header>

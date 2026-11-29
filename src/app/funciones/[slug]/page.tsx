@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatShowDate, formatShowTime } from "@/features/shared/showtime";
+import { ScreeningReservation } from "@/features/reservas/screening-reservation";
+import { getGuestHash } from "@/features/sesion/guest";
 import { getCinema } from "@/infrastructure/cinema";
 
 export const dynamic = "force-dynamic";
@@ -9,9 +10,11 @@ export const dynamic = "force-dynamic";
 export default async function ScreeningPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const cinema = getCinema();
-  const screening = await cinema.findScreening(slug);
+  const [screening, guestHash] = await Promise.all([cinema.findScreening(slug), getGuestHash()]);
   if (!screening) notFound();
 
+  const guestReservations = guestHash ? await cinema.listReservations(guestHash) : [];
+  const reserved = guestReservations.some(({ id }) => id === screening.id);
   const { movie } = screening;
 
   return (
@@ -26,13 +29,7 @@ export default async function ScreeningPage({ params }: { params: Promise<{ slug
           <h1>{movie.title}</h1>
           <p className="film-director">Dirección · {movie.director}</p>
           <p className="detail-synopsis">{movie.synopsis}</p>
-          <section className="reservation-panel" aria-label="Horario de la función">
-            <p>
-              <time dateTime={screening.startsAt.toISOString()}>
-                {formatShowDate(screening.startsAt)} · {formatShowTime(screening.startsAt)}
-              </time>
-            </p>
-          </section>
+          <ScreeningReservation screening={screening} guest={Boolean(guestHash)} reserved={reserved} />
         </div>
       </div>
     </div>
